@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#090b0d">
+  <title>NIGHTFALL — The Horde</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700;800&family=Unbounded:wght@500;600;700;800&display=swap');
+    :root{color-scheme:dark;--ink:#f3eee6;--muted:#888980;--lime:#d8ff68;--red:#ff5964;--panel:rgba(16,19,19,.88)}
+    *{box-sizing:border-box} html,body{height:100%;margin:0;background:#090b0d;color:var(--ink);font-family:'DM Sans',sans-serif;overflow:hidden} button{font:inherit;color:inherit}
+    #app{position:relative;width:100%;height:100%;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 45%,#20201a 0%,#111413 52%,#090b0d 100%);overflow:hidden}
+    #shell{position:relative;width:min(100vw, calc(100vh * 1.7778));height:min(100vh, calc(100vw * .5625));aspect-ratio:16/9;min-height:320px;overflow:hidden;background:#151816;border:1px solid #333a31;box-shadow:0 25px 100px #000b}
+    canvas{display:block;width:100%;height:100%;touch-action:none}
+    .hud{position:absolute;inset:0;pointer-events:none;display:flex;flex-direction:column;padding:clamp(12px,2.1vw,28px);}
+    .topbar{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+    .brand{font-family:Unbounded,sans-serif;font-size:clamp(10px,1vw,13px);letter-spacing:.13em;color:#d4ff70;display:flex;align-items:center;gap:9px;text-shadow:0 1px 12px #000}
+    .brand-mark{width:9px;height:9px;background:var(--lime);border-radius:50%;box-shadow:0 0 16px #baff56}
+    .stats{display:flex;gap:8px;align-items:center}
+    .pill{background:#0b0e0dd9;border:1px solid #41463b;padding:8px 12px;border-radius:4px;display:flex;gap:8px;align-items:center;font:500 11px 'DM Mono',monospace;letter-spacing:.04em;box-shadow:0 4px 12px #0005}
+    .pill b{font:500 14px 'DM Mono',monospace;color:#f5f2e9}.pill .icon{font-size:13px;color:var(--lime)}
+    .objective{position:absolute;top:50%;left:clamp(14px,2vw,26px);transform:translateY(-50%);width:170px}
+    .eyebrow{font:500 9px 'DM Mono',monospace;letter-spacing:.16em;color:#8f9688;text-transform:uppercase}
+    .target-name{font-family:Unbounded,sans-serif;font-size:14px;letter-spacing:.05em;margin:8px 0 11px}
+    .bar{height:5px;background:#282c27;border-radius:5px;overflow:hidden}.bar>i{display:block;height:100%;background:var(--red);width:100%;transition:width .15s;box-shadow:0 0 10px #ff596477}
+    .bar-label{display:flex;justify-content:space-between;margin-top:6px;color:#a7a89d;font:10px 'DM Mono',monospace}
+    .bottom{margin-top:auto;display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+    .essence{width:180px}.essence-head{display:flex;justify-content:space-between;font:10px 'DM Mono',monospace;color:#b9bcae;margin-bottom:6px}.essence-head b{color:var(--lime);font-weight:500}.essence .bar{height:4px}.essence .bar>i{background:var(--lime);box-shadow:0 0 12px #d8ff6877}
+    .controls{display:flex;gap:7px;align-items:center}.key{display:inline-grid;place-items:center;min-width:24px;height:22px;padding:0 5px;background:#161a17;border:1px solid #444b3e;border-bottom-width:2px;border-radius:3px;color:#e5e8d9;font:10px 'DM Mono',monospace}
+    .hint{color:#a7a89d;font-size:10px}.control-card{background:#0b0e0dcf;padding:8px 10px;border:1px solid #383e35;border-radius:4px;display:flex;gap:7px;align-items:center}
+    .toast{position:absolute;left:50%;top:20%;transform:translate(-50%,-10px);background:#101410ee;border:1px solid #caff5a;color:#eaffbc;padding:10px 16px;font:11px 'DM Mono',monospace;letter-spacing:.08em;opacity:0;transition:.3s;white-space:nowrap}.toast.show{opacity:1;transform:translate(-50%,0)}
+    .overlay{position:absolute;inset:0;display:grid;place-items:center;background:linear-gradient(90deg,rgba(8,10,9,.88),rgba(8,10,9,.56) 52%,rgba(8,10,9,.12)),linear-gradient(0deg,#080a09a8,transparent 55%);transition:opacity .35s,visibility .35s;z-index:2}.overlay.hidden{opacity:0;visibility:hidden;pointer-events:none}
+    .intro{width:min(440px,54%);margin-left:-46%;padding:0 0 0 6%;}.kicker{color:var(--lime);font:500 10px 'DM Mono',monospace;letter-spacing:.19em;text-transform:uppercase;display:flex;align-items:center;gap:10px}.kicker:before{content:'';width:22px;height:1px;background:var(--lime)}
+    h1{font:700 clamp(38px,6.1vw,78px)/.93 Unbounded,sans-serif;letter-spacing:-.075em;margin:19px 0 15px;text-transform:uppercase}h1 span{display:block;color:var(--lime)}
+    .desc{max-width:330px;color:#c3c4b8;font-size:clamp(12px,1.3vw,15px);line-height:1.55;margin-bottom:24px}.desc strong{color:#fff;font-weight:600}
+    .start-row{display:flex;align-items:center;gap:14px}.primary{border:0;background:var(--lime);color:#11160c;border-radius:3px;padding:13px 20px;font:700 11px 'DM Mono',monospace;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;box-shadow:0 0 24px #d8ff6833;transition:transform .15s,filter .15s}.primary:hover{transform:translateY(-2px);filter:brightness(1.08)}
+    .micro{font:10px 'DM Mono',monospace;color:#999d90;line-height:1.6}.micro b{color:#d8ff68;font-weight:400}
+    .panel{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;width:min(430px,85%);background:rgba(9,12,10,.91);border:1px solid #4a503d;padding:32px 38px;box-shadow:0 20px 70px #000c;z-index:3;display:none}.panel.show{display:block}.panel h2{font:700 clamp(27px,4vw,48px)/1 Unbounded,sans-serif;letter-spacing:-.06em;margin:0 0 11px}.panel p{font-size:13px;color:#b9bcaf;margin:0 0 22px}.panel .primary{min-width:155px}
+    .mobile-note{display:none}
+    @media(max-width:700px){#shell{width:100vw;height:100dvh;aspect-ratio:auto;min-height:0;border:0}.hud{padding:max(12px,env(safe-area-inset-top)) 12px max(14px,env(safe-area-inset-bottom))}.objective{top:72px;left:12px;width:126px}.target-name{font-size:11px}.stats{gap:5px}.pill{padding:7px 8px;font-size:9px;gap:5px}.pill b{font-size:12px}.brand{font-size:9px}.bottom{align-items:flex-end}.essence{width:130px}.controls{gap:0}.control-card{display:none}.mobile-note{display:block;position:absolute;bottom:57px;right:13px;color:#c5c6b8;background:#0b0e0dce;border:1px solid #383e35;padding:7px 9px;border-radius:3px;font:9px 'DM Mono',monospace}.intro{width:85%;margin:0;padding:0 6%}.overlay{background:linear-gradient(90deg,#080a09df,#080a09a8),linear-gradient(0deg,#080a09c0,transparent)}.desc{max-width:300px}.panel{padding:28px 22px}}
+  </style>
+</head>
+<body>
+<div id="app">
+  <main id="shell" aria-label="Nightfall game">
+    <canvas id="game" aria-label="Top-down horde game"></canvas>
+    <div class="hud">
+      <div class="topbar">
+        <div class="brand"><i class="brand-mark"></i> NIGHTFALL <span style="color:#777d70">/ THE HORDE</span></div>
+        <div class="stats">
+          <div class="pill"><span class="icon">✦</span><span>SWARM</span><b id="count">0</b></div>
+          <div class="pill"><span class="icon" style="color:#ff5964">◷</span><span>TIME</span><b id="clock">00:00</b></div>
+          <div class="pill"><span class="icon">☠</span><span>FEAST</span><b id="kills">0</b></div>
+        </div>
+      </div>
+      <div class="objective"><div class="eyebrow">Priority prey</div><div class="target-name">THE SURVIVOR</div><div class="bar"><i id="heroBar"></i></div><div class="bar-label"><span>VITALITY</span><span id="heroHP">100%</span></div></div>
+      <div class="bottom">
+        <div class="essence"><div class="essence-head"><span>✦ DARK ESSENCE</span><b id="essenceText">30 / 100</b></div><div class="bar"><i id="essenceBar" style="width:30%"></i></div></div>
+        <div class="controls">
+          <div class="control-card"><span class="key">WASD</span><span class="hint">Move rally</span></div>
+          <div class="control-card"><span class="key">SPACE</span><span class="hint">Summon · 20</span></div>
+          <div class="control-card"><span class="key">Q</span><span class="hint">Blood moon</span></div>
+        </div>
+      </div>
+      <div class="mobile-note">DRAG TO RALLY · TAP TO SUMMON</div>
+      <div class="toast" id="toast">A NEW PACK RISES</div>
+    </div>
+    <section class="overlay" id="intro">
+      <div class="intro">
+        <div class="kicker">THE LAST ONE STANDING</div>
+        <h1>YOU ARE<br>THE <span>HORDE.</span></h1>
+        <p class="desc">The survivor is leveling up. <strong>That won't save them.</strong> Direct your swarm, overwhelm their defenses, and turn the arena into a feast.</p>
+        <div class="start-row"><button class="primary" id="startBtn">UNLEASH THE DEAD&nbsp; ↗</button><div class="micro">WASD to rally<br><b>SPACE</b> to summon</div></div>
+      </div>
+    </section>
+    <section class="panel" id="endPanel"><div class="kicker" id="endKicker" style="justify-content:center;margin-bottom:13px">THE FEAST IS OVER</div><h2 id="endTitle">THE HORDE WINS</h2><p id="endCopy">The survivor is no more.</p><button class="primary" id="againBtn">RISE AGAIN ↗</button></section>
+  </main>
+</div>
+<script src="game.js"></script>
+</body>
+</html>
