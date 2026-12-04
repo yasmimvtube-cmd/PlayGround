@@ -1,93 +1,66 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#101510">
-<link rel="icon" href="data:,">
-<title>Horde Night — The Dead Rise</title>
-<style>
-@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap');
-:root{--ink:#111710;--panel:#1b241b;--cream:#e9e9cf;--muted:#9da38f;--lime:#c6f36a;--red:#f35c48;--gold:#ffcc6d}
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--ink);color:var(--cream);font-family:'Space Grotesk',sans-serif}body{display:grid;place-items:center;background:radial-gradient(ellipse at 50% 25%,#293329 0%,#111710 68%)}
-.game-shell{position:relative;width:min(100vw,1200px);height:min(100dvh,760px);aspect-ratio:16/10;overflow:hidden;background:#171e18;border:1px solid #49513e;box-shadow:0 24px 90px #0009,inset 0 0 0 5px #111710}
-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
-.topbar{position:absolute;z-index:2;left:25px;right:25px;top:20px;display:flex;align-items:flex-start;justify-content:space-between;pointer-events:none}.brand{font-size:11px;letter-spacing:.23em;font-weight:700;color:var(--lime);text-transform:uppercase}.brand b{color:#f3f2d8}.wave{font:11px 'DM Mono',monospace;letter-spacing:.12em;text-align:right;color:#c5c6ae}.wave strong{display:block;color:var(--cream);font:600 19px 'Space Grotesk',sans-serif;letter-spacing:.03em;margin-top:3px}
-.hud{position:absolute;z-index:2;top:70px;left:25px;right:25px;display:flex;align-items:flex-start;justify-content:space-between;pointer-events:none}.meter{width:205px}.meter-label{display:flex;justify-content:space-between;font:10px 'DM Mono',monospace;letter-spacing:.12em;color:#d4d7ba;margin-bottom:7px}.meter-label span:last-child{color:var(--lime)}.track{height:6px;background:#3a4437;border:1px solid #4b5543}.fill{height:100%;width:100%;background:var(--lime);transition:width .15s}.right-hud{text-align:right;font:10px 'DM Mono',monospace;letter-spacing:.11em;color:#aab09b}.right-hud strong{display:block;font:600 17px 'Space Grotesk',sans-serif;color:var(--cream);letter-spacing:0;margin-top:2px}.bottom-hud{position:absolute;z-index:2;bottom:19px;left:25px;right:25px;display:flex;justify-content:space-between;align-items:flex-end;pointer-events:none}.tip{font:10px 'DM Mono',monospace;letter-spacing:.035em;color:#c1c6b5;line-height:1.75}.tip b{color:var(--lime);font-weight:500}.surge{pointer-events:auto;border:1px solid #718a42;background:#263321;color:var(--lime);font:600 11px 'DM Mono',monospace;letter-spacing:.1em;padding:12px 16px;cursor:pointer;box-shadow:4px 4px 0 #111710;transition:.15s}.surge:hover,.surge.ready{background:var(--lime);color:#182013}.surge small{display:block;font-size:9px;opacity:.7;margin-top:4px}.overlay{position:absolute;z-index:5;inset:0;display:grid;place-items:center;background:linear-gradient(90deg,#0d130dcf,#111710ad 53%,#101610dd);padding:24px}.card{width:min(610px,94%);position:relative}.eyebrow{font:11px 'DM Mono',monospace;color:var(--lime);letter-spacing:.22em;text-transform:uppercase;display:flex;align-items:center;gap:10px}.eyebrow:before{content:'';width:25px;height:1px;background:var(--lime)}h1{font-size:clamp(48px,8vw,91px);line-height:.82;letter-spacing:-.075em;margin:19px 0 18px;font-weight:700;text-transform:uppercase;color:#f1f0d7}h1 em{font-style:normal;color:var(--lime)}.sub{max-width:410px;font-size:15px;line-height:1.55;color:#b9c0ad;margin:0 0 27px}.stats{display:flex;gap:27px;border-top:1px solid #5b654e;border-bottom:1px solid #5b654e;padding:14px 0;margin:0 0 24px}.stats div{font:10px 'DM Mono',monospace;color:#9da692;letter-spacing:.08em}.stats b{display:block;color:#edeed4;font:600 13px 'Space Grotesk',sans-serif;letter-spacing:.02em;margin-top:5px}.actions{display:flex;align-items:center;gap:18px}.primary{border:0;background:var(--lime);color:#172013;padding:15px 25px;font:700 12px 'DM Mono',monospace;letter-spacing:.11em;text-transform:uppercase;cursor:pointer;box-shadow:5px 5px 0 #8ba74c;transition:transform .1s,box-shadow .1s}.primary:hover{transform:translate(2px,2px);box-shadow:3px 3px 0 #8ba74c}.note{font:10px 'DM Mono',monospace;color:#9da692;line-height:1.7}.hidden{display:none!important}.mobile-controls{display:none;position:absolute;z-index:4;bottom:15px;left:15px;right:15px;justify-content:space-between;align-items:flex-end;pointer-events:none}.stick{width:108px;height:108px;border-radius:50%;border:1px solid #d6e0b055;background:#1720149c;position:relative;pointer-events:auto;touch-action:none}.stick:after{content:'';position:absolute;width:37px;height:37px;border-radius:50%;background:#c6f36a88;border:1px solid #e6ffc7;left:34px;top:34px;transform:translate(var(--stick-x,0px),var(--stick-y,0px));transition:transform .05s}.mobile-controls .surge{pointer-events:auto;min-width:105px}
-@media(max-width:700px){.game-shell{width:100vw;height:100dvh;aspect-ratio:auto;border:0;box-shadow:none}.bottom-hud>.surge{display:none}.topbar{left:16px;right:16px;top:14px}.hud{left:16px;right:16px;top:56px}.meter{width:150px}.bottom-hud{left:16px;right:16px;bottom:13px}.tip{display:none}.mobile-controls{display:flex}.overlay{background:linear-gradient(90deg,#0d130de8,#111710ba 80%)}.card{width:min(560px,100%)}h1{font-size:clamp(54px,16vw,83px)}.sub{font-size:13px;max-width:350px}.stats{gap:16px}.actions{gap:13px}.note{font-size:9px}}@media(max-height:500px) and (orientation:landscape){.card{transform:scale(.8)}.topbar{top:9px}.hud{top:45px}.bottom-hud{bottom:8px}.mobile-controls{bottom:8px}.stick{width:84px;height:84px}.stick:after{width:31px;height:31px;left:26px;top:26px}}
-</style>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#101210" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23101210'/%3E%3Ctext x='32' y='47' text-anchor='middle' font-size='48' fill='%23c7e37c'%3E%E2%9C%B9%3C/text%3E%3C/svg%3E" />
+  <title>Hollow Night — You are the Horde</title>
+  <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-<main class="game-shell" id="gameShell">
-<canvas id="game" aria-label="Horde Night game arena"></canvas>
-<header class="topbar"><div class="brand">☠ &nbsp; <b>Horde</b> Night</div><div class="wave">DAWN IN <span id="timerText">01:15</span><strong id="waveText">01 / 03</strong></div></header>
-<section class="hud hidden" id="hud"><div class="meter"><div class="meter-label"><span>HORDE VITALITY</span><span id="hpText">100%</span></div><div class="track"><div class="fill" id="hpFill"></div></div></div><div class="right-hud">ELIMINATIONS<strong id="scoreText">00</strong></div></section>
-<footer class="bottom-hud hidden" id="bottomHud"><div class="tip"><b>WASD</b> / <b>ARROWS</b> steer the horde &nbsp;·&nbsp; <b>SPACE</b> rally burst<br>Stay close. Swarm the hunter before dawn.</div><button class="surge" id="surgeBtn">RALLY BURST <small id="surgeText">READY · SPACE</small></button></footer>
-<div class="mobile-controls" id="mobileControls"><div class="stick" id="stick"></div><button class="surge" id="mobileSurge">RALLY<br>BURST</button></div>
-<section class="overlay" id="overlay"><div class="card"><div class="eyebrow" id="eyebrow">A small game of hunger</div><h1 id="title">THE<br><em>HORDE</em></h1><p class="sub" id="subtitle">The hunter came for a quiet village. Tonight, the village comes for him. Command the dead, close the distance, and eat through three nights of silver and fire.</p><div class="stats" id="stats"><div>YOU ARE<b>THE UNDEAD</b></div><div>YOUR PREY<b>THE HUNTER</b></div><div>YOUR GOAL<b>OUTLAST DAWN</b></div></div><div class="actions"><button class="primary" id="startBtn">RAISE THE DEAD &nbsp; ↗</button><div class="note">MOVE TO GUIDE YOUR HORDE<br>SPACE TO CALL A RALLY</div></div></div></section>
-</main>
-<script>
-(() => {
-'use strict';
-const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
-const shell=document.getElementById('gameShell'),overlay=document.getElementById('overlay');
-const hpFill=document.getElementById('hpFill'),hpText=document.getElementById('hpText'),scoreText=document.getElementById('scoreText'),waveText=document.getElementById('waveText'),surgeText=document.getElementById('surgeText');
-const W=1000,TAU=Math.PI*2;let H=625;
-let dpr=1,scaleX=1,scaleY=1,ox=0,oy=0,last=0,elapsed=0,mode='menu',score=0,wave=1,hero=null,horde=[],bolts=[],particles=[],decal=[],keys={},aim={x:W/2,y:H/2},touchMove={x:0,y:0},burst=0,burstCd=0,spawnTimer=0,shake=0,toast='',toastTime=0;
-const rand=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
-function resize(){const r=shell.getBoundingClientRect();dpr=Math.min(devicePixelRatio||1,2);canvas.width=Math.floor(r.width*dpr);canvas.height=Math.floor(r.height*dpr);H=W*r.height/r.width;scaleX=r.width/W;scaleY=r.height/H;ox=0;oy=0;ctx.setTransform(dpr,0,0,dpr,0,0)}
-window.addEventListener('resize',resize);resize();
-function startRun(){elapsed=0;score=0;wave=1;burst=0;burstCd=0;spawnTimer=4;bolts=[];particles=[];horde=[];decal=[];hero={x:W*.73,y:H*.48,r:14,hp:150,max:150,speed:42,fire:1,hit:0,walk:0};for(let i=0;i<18;i++)spawnZombie(W*.32+rand(-90,90),H*.5+rand(-110,110));mode='play';overlay.classList.add('hidden');document.getElementById('hud').classList.remove('hidden');document.getElementById('bottomHud').classList.remove('hidden');updateHud()}
-function spawnZombie(x,y){horde.push({x:clamp(x,30,W-30),y:clamp(y,30,H-30),r:rand(6,9),hp:1,angle:rand(0,TAU),speed:rand(38,53),attack:rand(0,.35),walk:rand(0,TAU),hit:0})}
-function addBurst(){if(mode!=='play'||burstCd>0)return;burst=1.1;burstCd=7;particles.push(...Array.from({length:26},()=>({x:hero.x,y:hero.y, vx:rand(-170,170),vy:rand(-170,170),life:rand(.3,.8),max:.8,color:'#c6f36a',r:rand(2,5)})));shake=9;toast='THE HORDE ANSWERS';toastTime=1.2}
-function aimPoint(){const dx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+(touchMove.x||0),dy=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0)+(touchMove.y||0);const l=Math.hypot(dx,dy);if(l>.05)return{x:clamp(hero.x+dx/l*115,25,W-25),y:clamp(hero.y+dy/l*115,25,H-25)};return manualTarget||{x:hero.x,y:hero.y}}
-function update(dt){if(mode!=='play')return;elapsed+=dt;if(burst>0)burst=Math.max(0,burst-dt);if(burstCd>0)burstCd=Math.max(0,burstCd-dt);if(shake>0)shake=Math.max(0,shake-dt*28);if(toastTime>0)toastTime-=dt;
-const target=aimPoint();aim=target;
-// The hunter circles the densest part of the swarm while trying to keep distance.
-if(!horde.length){gameOver(false);return}const center=horde.reduce((a,z)=>({x:a.x+z.x/horde.length,y:a.y+z.y/horde.length}),{x:0,y:0});let dx=hero.x-center.x,dy=hero.y-center.y,dd=Math.hypot(dx,dy)||1;let flee=dd<180?1:dd>270?-.5:0;let tx=hero.x+(dx/dd)*flee*hero.speed,ty=hero.y+(dy/dd)*flee*hero.speed;
-// sidestep and drift across the clearing
-hero.walk+=dt;tx+=Math.cos(elapsed*.78)*28;ty+=Math.sin(elapsed*.61)*25;
-const toward=Math.atan2(ty-hero.y,tx-hero.x);hero.x=clamp(hero.x+Math.cos(toward)*hero.speed*dt,35,W-35);hero.y=clamp(hero.y+Math.sin(toward)*hero.speed*dt,55,H-35);
-hero.fire-=dt;if(hero.fire<=0&&horde.length){hero.fire=wave===3?1.12:1.3;let nearest=horde.reduce((best,z)=>dist(z,hero)<dist(best,hero)?z:best,horde[0]);const a=Math.atan2(nearest.y-hero.y,nearest.x-hero.x),speed=wave===3?225:205;bolts.push({x:hero.x+Math.cos(a)*17,y:hero.y+Math.sin(a)*17,vx:Math.cos(a)*speed,vy:Math.sin(a)*speed,r:4,life:2});}
-for(let i=horde.length-1;i>=0;i--){const z=horde[i];z.walk+=dt*6;z.hit=Math.max(0,z.hit-dt);let ax=target.x-z.x,ay=target.y-z.y,ad=Math.hypot(ax,ay)||1;let hx=hero.x-z.x,hy=hero.y-z.y,hd=Math.hypot(hx,hy)||1;let speed=z.speed*(burst>0?2.45:1);let px=ax/ad,py=ay/ad;
-// formation separation keeps individual silhouettes readable
-for(let j=0;j<horde.length;j++){if(i===j)continue;const o=horde[j],sx=z.x-o.x,sy=z.y-o.y,sd=Math.hypot(sx,sy);if(sd>0&&sd<17){px+=sx/sd*.75;py+=sy/sd*.75}}
-const pl=Math.hypot(px,py)||1;z.x=clamp(z.x+px/pl*speed*dt,15,W-15);z.y=clamp(z.y+py/pl*speed*dt,45,H-15);z.angle=Math.atan2(hy,hx);z.attack-=dt;
-if(hd<25&&z.attack<=0){z.attack=rand(.26,.42);const damage=burst>0?4.2:2.4;hero.hp-=damage;z.hit=.08;particles.push({x:hero.x+rand(-10,10),y:hero.y+rand(-10,10),vx:rand(-30,30),vy:rand(-35,25),life:.28,max:.28,color:'#b9e762',r:rand(2,4)});if(Math.random()<.14)shake=3}
-}
-for(let i=bolts.length-1;i>=0;i--){const b=bolts[i];b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;let hit=-1;for(let j=0;j<horde.length;j++)if(Math.hypot(horde[j].x-b.x,horde[j].y-b.y)<horde[j].r+4){hit=j;break}if(hit>=0){const z=horde[hit];horde.splice(hit,1);bolts.splice(i,1);score++;decal.push({x:z.x,y:z.y,r:rand(4,8),life:1});for(let k=0;k<5;k++)particles.push({x:z.x,y:z.y,vx:rand(-50,50),vy:rand(-50,50),life:.38,max:.38,color:'#d65443',r:rand(1,3)});continue}if(b.life<=0||b.x<0||b.y<0||b.x>W||b.y>H)bolts.splice(i,1)}
-for(let i=particles.length-1;i>=0;i--){const p=particles[i];p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.97;p.vy*=.97;p.life-=dt;if(p.life<=0)particles.splice(i,1)}
-for(const d of decal)d.life-=dt;decal=decal.filter(d=>d.life>0);
-if(horde.length<20){spawnTimer-=dt;if(spawnTimer<=0){spawnTimer=rand(3.2,4.8);spawnZombie(rand(25,W-25),Math.random()<.5?45:H-25);if(horde.length<8)spawnZombie(rand(25,W-25),Math.random()<.5?45:H-25)}}
-if(hero.hp<=0){hero.hp=0;updateHud();waveClear();return}if(horde.length===0){gameOver(false);return}
-if(elapsed>=75){waveClear();return}updateHud()}
-function updateHud(){const pct=hero?clamp(hero.hp/hero.max*100,0,100):100;hpFill.style.width=pct+'%';hpFill.style.background=pct<30?'#f35c48':'#c6f36a';hpText.textContent=Math.ceil(pct)+'%';scoreText.textContent=String(score).padStart(2,'0');waveText.textContent=String(wave).padStart(2,'0')+' / 03';const remain=Math.max(0,Math.ceil(75-elapsed));document.getElementById('timerText').textContent=String(Math.floor(remain/60)).padStart(2,'0')+':'+String(remain%60).padStart(2,'0');surgeText.textContent=burstCd>0?`CHARGING · ${burstCd.toFixed(1)}s`:'READY · SPACE';document.getElementById('surgeBtn').classList.toggle('ready',burstCd<=0)}
-function waveClear(){if(wave>=3){gameOver(true);return}wave++;mode='break';overlay.classList.remove('hidden');document.getElementById('eyebrow').textContent='The hunter has fallen';document.getElementById('title').innerHTML='NIGHT<br><em>+'+wave+'</em>';document.getElementById('subtitle').textContent='The village sends another. This one brought more silver, more fire, and less fear. Your dead are gathering.';document.getElementById('stats').innerHTML=`<div>HORDE LEFT<b>${horde.length} WALKING</b></div><div>ELIMINATIONS<b>${score} HUNTERS</b></div><div>NEXT WAVE<b>STRONGER PREY</b></div>`;document.getElementById('startBtn').textContent='HUNT THE NEXT';document.querySelector('.note').innerHTML='YOUR HORDE IS GROWING<br>THE NIGHT IS STILL YOUNG'}
-function gameOver(win){mode=win?'win':'dead';overlay.classList.remove('hidden');document.getElementById('eyebrow').textContent=win?'Dawn belongs to the dead':'The sun is coming';document.getElementById('title').innerHTML=win?'THE<br><em>HUNGRY</em>':'THE<br><em>HUNTED</em>';document.getElementById('subtitle').textContent=win?'Three hunters down. The village is quiet again — for now. The horde feasts beneath a bruised-orange dawn.':'The last of the horde has fallen. The hunter walks into the sunrise. Gather your dead and try again.';document.getElementById('stats').innerHTML=`<div>NIGHTS SURVIVED<b>${win?'03':'0'+(wave-1)}</b></div><div>ELIMINATIONS<b>${String(score).padStart(2,'0')}</b></div><div>FINAL HORDE<b>${horde.length} LEFT</b></div>`;document.getElementById('startBtn').textContent='RISE AGAIN';document.querySelector('.note').innerHTML='THE DEAD NEVER STAY DOWN<br>ONE MORE NIGHT?'}
-function nextWave(){if(mode==='break'){elapsed=0;hero.hp=hero.max=wave===2?180:210;hero.speed=wave===2?46:45;hero.fire=1.2;hero.x=W*.73;hero.y=H*.48;for(const z of horde){z.x=clamp(W*.27+rand(-70,70),25,W-25);z.y=clamp(H*.48+rand(-100,100),45,H-15);z.attack=rand(.2,.8)}for(let i=0;i<5+wave*2;i++)spawnZombie(rand(25,W-25),Math.random()<.5?45:H-25);burstCd=0;mode='play';overlay.classList.add('hidden');return}startRun()}
-document.getElementById('startBtn').addEventListener('click',nextWave);
-document.getElementById('surgeBtn').addEventListener('click',addBurst);document.getElementById('mobileSurge').addEventListener('click',addBurst);
-window.addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k))e.preventDefault();keys[k]=true;if(k===' '&&!e.repeat)addBurst();if(k==='enter'&&mode!=='play')nextWave()});window.addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);window.addEventListener('blur',()=>keys={});
-function canvasPoint(e){const r=canvas.getBoundingClientRect();return{x:clamp((e.clientX-r.left-ox)/scaleX,0,W),y:clamp((e.clientY-r.top-oy)/scaleY,0,H)}}
-let pointerDown=false,manualTarget=null;canvas.addEventListener('pointerdown',e=>{if(mode!=='play')return;pointerDown=true;canvas.setPointerCapture(e.pointerId);manualTarget=canvasPoint(e)});canvas.addEventListener('pointermove',e=>{if(pointerDown&&mode==='play')manualTarget=canvasPoint(e)});canvas.addEventListener('pointerup',()=>pointerDown=false);canvas.addEventListener('pointercancel',()=>pointerDown=false);canvas.addEventListener('contextmenu',e=>e.preventDefault());
-const stick=document.getElementById('stick');let stickPointer=null;stick.addEventListener('pointerdown',e=>{stickPointer=e.pointerId;stick.setPointerCapture(e.pointerId);moveStick(e)});stick.addEventListener('pointermove',e=>{if(e.pointerId===stickPointer)moveStick(e)});function moveStick(e){const r=stick.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),len=Math.hypot(dx,dy),max=r.width*.37;touchMove={x:len?dx/Math.max(len,max):0,y:len?dy/Math.max(len,max):0};stick.style.setProperty('--dx',`${clamp(dx,-max,max)}px`);stick.style.setProperty('--dy',`${clamp(dy,-max,max)}px`);stick.style.setProperty('--stick-x',`${clamp(dx,-max,max)}px`);stick.style.setProperty('--stick-y',`${clamp(dy,-max,max)}px`)}function resetStick(e){if(e.pointerId!==stickPointer)return;stickPointer=null;touchMove={x:0,y:0};stick.style.setProperty('--stick-x','0px');stick.style.setProperty('--stick-y','0px')}stick.addEventListener('pointerup',resetStick);stick.addEventListener('pointercancel',resetStick);
-function drawGround(){ctx.fillStyle='#202a20';ctx.fillRect(0,0,W,H);ctx.strokeStyle='#29352a';ctx.lineWidth=1;for(let x=22;x<W;x+=42){for(let y=42;y<H;y+=42){const n=Math.sin(x*2.7+y*8.13)*2;ctx.beginPath();ctx.moveTo(x+n,y);ctx.lineTo(x+2+n,y+2);ctx.stroke()}}// moonlit clearing
-const glow=ctx.createRadialGradient(W*.53,H*.45,30,W*.53,H*.45,510);glow.addColorStop(0,'#334032');glow.addColorStop(.7,'#263126');glow.addColorStop(1,'#182019');ctx.fillStyle=glow;ctx.fillRect(0,0,W,H);
-// worn paths
-ctx.lineCap='round';ctx.strokeStyle='#343b2e';ctx.lineWidth=46;ctx.beginPath();ctx.moveTo(-40,H*.72);ctx.bezierCurveTo(270,H*.55,570,H*.9,1040,H*.34);ctx.stroke();ctx.strokeStyle='#3a4232';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(-40,H*.72);ctx.bezierCurveTo(270,H*.55,570,H*.9,1040,H*.34);ctx.stroke();
-for(const t of trees){drawTree(t.x,t.y,t.s,t.t)}for(const g of graves){ctx.save();ctx.translate(g.x,g.y);ctx.rotate(g.a);ctx.fillStyle='#111710';ctx.fillRect(-6,3,14,4);ctx.fillStyle='#68705b';ctx.fillRect(-5,-9,10,12);ctx.fillRect(-8,-5,16,3);ctx.fillStyle='#838a6b';ctx.fillRect(-3,-8,2,8);ctx.restore()}
-ctx.strokeStyle='#4b563f';ctx.lineWidth=2;ctx.strokeRect(12,37,W-24,H-49);ctx.strokeStyle='#343d30';ctx.lineWidth=1;ctx.strokeRect(18,43,W-36,H-61)}
-const trees=Array.from({length:34},()=>({x:rand(20,W-20),y:rand(48,H-20),s:rand(.65,1.3),t:rand(0,1)}));const graves=Array.from({length:18},()=>({x:rand(50,W-50),y:rand(80,H-50),a:rand(-.16,.16)}));
-function drawTree(x,y,s,t){ctx.save();ctx.translate(x,y);ctx.scale(s,s);ctx.fillStyle='#11171088';ctx.beginPath();ctx.ellipse(4,8,17,7,0,0,TAU);ctx.fill();ctx.fillStyle=t>.5?'#263a2a':'#2d3e2d';ctx.beginPath();ctx.arc(0,-5,13,0,TAU);ctx.fill();ctx.beginPath();ctx.arc(-8,-1,8,0,TAU);ctx.arc(7,-1,9,0,TAU);ctx.fill();ctx.fillStyle='#40513a';ctx.beginPath();ctx.arc(-4,-8,5,0,TAU);ctx.fill();ctx.restore()}
-function drawZombie(z){ctx.save();ctx.translate(z.x,z.y);ctx.rotate(z.angle+Math.PI/2);const sway=Math.sin(z.walk)*1.5;ctx.fillStyle='#10150f88';ctx.beginPath();ctx.ellipse(1,7,10,4,0,0,TAU);ctx.fill();ctx.translate(0,sway);ctx.strokeStyle=z.hit?'#e7ffad':'#8ba95c';ctx.lineWidth=2.4;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(-2,-2);ctx.lineTo(-7,-8);ctx.lineTo(-9,-7);ctx.moveTo(2,-2);ctx.lineTo(7,-7);ctx.lineTo(9,-6);ctx.stroke();ctx.fillStyle=z.hit?'#d7f589':'#79954e';ctx.beginPath();ctx.ellipse(0,1,5,7,0,0,TAU);ctx.fill();ctx.fillStyle='#a1b76c';ctx.beginPath();ctx.arc(0,-7,4.2,0,TAU);ctx.fill();ctx.fillStyle='#1b2117';ctx.fillRect(-2,-8,1.5,1.5);ctx.fillRect(1,-8,1.5,1.5);ctx.strokeStyle='#b8d779';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(-5,2);ctx.lineTo(-7,7);ctx.moveTo(4,2);ctx.lineTo(6,7);ctx.stroke();ctx.restore()}
-function drawHunter(){if(!hero)return;const h=hero;ctx.save();ctx.translate(h.x,h.y);ctx.fillStyle='#090d0b88';ctx.beginPath();ctx.ellipse(0,11,17,7,0,0,TAU);ctx.fill();ctx.rotate(Math.sin(h.walk*2)*.035);ctx.fillStyle='#552c2a';ctx.beginPath();ctx.moveTo(-12,-2);ctx.lineTo(-9,-13);ctx.lineTo(-7,-19);ctx.lineTo(7,-19);ctx.lineTo(10,-11);ctx.lineTo(14,8);ctx.lineTo(7,12);ctx.lineTo(-10,10);ctx.closePath();ctx.fill();ctx.fillStyle='#a9483a';ctx.beginPath();ctx.arc(0,-16,7,0,TAU);ctx.fill();ctx.fillStyle='#191b18';ctx.beginPath();ctx.moveTo(-10,-16);ctx.lineTo(-7,-24);ctx.lineTo(4,-25);ctx.lineTo(11,-17);ctx.closePath();ctx.fill();ctx.strokeStyle='#d5a35b';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-6,-24);ctx.lineTo(8,-24);ctx.stroke();ctx.fillStyle='#ffd477';ctx.fillRect(-4,-16,2,2);ctx.fillRect(2,-16,2,2);ctx.strokeStyle='#b1a883';ctx.lineWidth=3;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(6,-6);ctx.lineTo(14,-2);ctx.lineTo(18,-4);ctx.stroke();ctx.fillStyle='#f8c962';ctx.beginPath();ctx.arc(18,-4,2.2,0,TAU);ctx.fill();if(h.hit>0){ctx.strokeStyle='#ffc86b';ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,0,20,0,TAU);ctx.stroke()}ctx.restore();const ratio=h.hp/h.max;ctx.fillStyle='#111710';ctx.fillRect(h.x-18,h.y-31,36,4);ctx.fillStyle=ratio<.35?'#f35c48':'#c6f36a';ctx.fillRect(h.x-17,h.y-30,34*ratio,2)}
-function render(){const r=shell.getBoundingClientRect();ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,r.width,r.height);ctx.save();ctx.translate(ox,oy);ctx.scale(scaleX,scaleY);if(shake>0)ctx.translate(rand(-shake,shake),rand(-shake,shake));drawGround();for(const d of decal){ctx.globalAlpha=d.life;ctx.fillStyle='#673e32';ctx.beginPath();ctx.ellipse(d.x,d.y,d.r*1.6,d.r,0,0,TAU);ctx.fill()}ctx.globalAlpha=1;
-if(mode==='menu'){for(let i=0;i<20;i++)drawZombie({x:130+(i%5)*30+Math.sin(elapsed+i)*4,y:310+Math.floor(i/5)*24,r:7,angle:Math.atan2(H/2-(310+Math.floor(i/5)*24),W*.72-(130+(i%5)*30)),walk:elapsed*4+i,hit:0});hero={x:W*.73,y:H*.48,walk:elapsed,hit:0,hp:100,max:100};drawHunter();hero=null}
-else{for(const z of horde)drawZombie(z);drawHunter();for(const b of bolts){ctx.fillStyle='#ffd477';ctx.shadowColor='#ffad55';ctx.shadowBlur=10;ctx.beginPath();ctx.arc(b.x,b.y,b.r,0,TAU);ctx.fill();ctx.shadowBlur=0}if(mode==='play'&&burst>0){ctx.strokeStyle=`rgba(198,243,106,${burst})`;ctx.lineWidth=3;ctx.beginPath();ctx.arc(hero.x,hero.y,35+(1.1-burst)*85,0,TAU);ctx.stroke()}}
-for(const p of particles){ctx.globalAlpha=clamp(p.life/p.max,0,1);ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,TAU);ctx.fill()}ctx.globalAlpha=1;
-// subtle vignette and film grain flecks
-const vign=ctx.createRadialGradient(W/2,H/2,180,W/2,H/2,610);vign.addColorStop(0,'#0000');vign.addColorStop(1,'#0508058a');ctx.fillStyle=vign;ctx.fillRect(0,0,W,H);
-if(mode==='play'&&toastTime>0){ctx.globalAlpha=Math.min(1,toastTime*2);ctx.fillStyle='#c6f36a';ctx.font='500 12px DM Mono,monospace';ctx.textAlign='center';ctx.fillText(toast,W/2,H*.28);ctx.globalAlpha=1}ctx.restore();if(mode==='play')updateHud()}
-function frame(ts){const dt=Math.min(.04,(ts-last)/1000||0);last=ts;if(mode==='play')update(dt);else elapsed+=dt;render();requestAnimationFrame(frame)}requestAnimationFrame(frame);
-})();
-</script>
+  <main class="shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Hollow Night home"><span class="brand-mark">✹</span><span>HOLLOW<span class="brand-light">NIGHT</span></span></a>
+      <div class="chapter"><span class="live-dot"></span> THE HUNT IS ON <i>·</i> NIGHT 01</div>
+      <button class="sound-button" id="soundBtn" aria-label="Toggle sound" title="Toggle sound">♫ <span>SOUND ON</span></button>
+    </header>
+
+    <section class="intro-row">
+      <div>
+        <p class="eyebrow">A SURVIVORS-LIKE, FROM THE OTHER SIDE</p>
+        <h1>Tonight, <em>you</em> are the horde.</h1>
+        <p class="subtitle">The hunter gets stronger with every minute. Send your dead, swarm the light, and don't let them see the dawn.</p>
+      </div>
+      <div class="objective"><span class="objective-icon">☠</span><div><b>YOUR OBJECTIVE</b><span>Take down the hunter before sunrise</span></div></div>
+    </section>
+
+    <section class="game-frame" aria-label="Hollow Night game">
+      <div class="game-topline">
+        <div class="hunter-label"><span class="hunter-avatar">✦</span><div><b>THE HUNTER</b><small>LV <span id="heroLevel">01</span> · WANDERER</small></div></div>
+        <div class="health-wrap"><div class="health-meta"><span>VITALITY</span><b><span id="hpText">100</span><small> / 100</small></b></div><div class="health-track"><div class="health-fill" id="healthFill"></div></div></div>
+        <div class="clock-wrap"><small>UNTIL SUNRISE</small><b id="timer">01:30</b></div>
+        <button id="pauseBtn" class="pause-button" aria-label="Pause game">Ⅱ</button>
+      </div>
+
+      <div class="canvas-wrap">
+        <canvas id="game" width="1000" height="560" aria-label="Game arena. Click to rally your horde."></canvas>
+        <div class="canvas-hint" id="canvasHint"><span>✦</span> CLICK THE GROUND TO SEND YOUR HORDE</div>
+        <div class="game-overlay" id="overlay" hidden>
+          <div class="overlay-card"><span class="overlay-symbol" id="overlaySymbol">☀</span><p class="eyebrow" id="overlayEyebrow">THE NIGHT ENDS</p><h2 id="overlayTitle">Sunrise.</h2><p id="overlayText">The hunter made it through the night.</p><button class="primary-button" id="restartBtn">HUNT AGAIN <span>↗</span></button></div>
+        </div>
+        <div class="toast" id="toast" aria-live="polite"></div>
+      </div>
+
+      <div class="game-bottomline">
+        <div class="blood-meter"><span class="blood-icon">◆</span><div><small>YOUR BLOOD RESERVE</small><div class="blood-line"><span id="bloodFill"></span></div></div><b id="bloodText">45</b><small class="blood-cap">/ 100</small></div>
+        <div class="wave-note"><span class="pulse"></span><span id="waveText">THE DEAD ARE RISING</span></div>
+        <div class="alive-count"><span class="alive-dot"></span><b id="aliveText">03</b><small>IN YOUR HORDE</small></div>
+      </div>
+    </section>
+
+    <section class="command-row">
+      <div class="command-heading"><div><p class="eyebrow">CALL YOUR FOLLOWERS</p><h2>Choose your dead</h2></div><span class="command-tip">OR PRESS <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd></span></div>
+      <div class="unit-list">
+        <button class="unit-card selected" data-unit="shambler"><span class="unit-art shambler-art"><i></i></span><span class="unit-info"><b>SHAMBLER</b><small>Slow · Won't stay down</small><span class="unit-cost"><i>◆</i> 15 BLOOD</span></span><span class="unit-key">1</span></button>
+        <button class="unit-card" data-unit="runner"><span class="unit-art runner-art"><i></i></span><span class="unit-info"><b>GRAVE RUNNER</b><small>Fast · Gets in close</small><span class="unit-cost"><i>◆</i> 25 BLOOD</span></span><span class="unit-key">2</span></button>
+        <button class="unit-card" data-unit="brute"><span class="unit-art brute-art"><i></i></span><span class="unit-info"><b>THE BRUTE</b><small>Slow · Hits like a crypt</small><span class="unit-cost"><i>◆</i> 40 BLOOD</span></span><span class="unit-key">3</span></button>
+        <button class="frenzy-card" id="frenzyBtn"><span class="frenzy-icon">ϟ</span><span><b>UNLEASH FRENZY</b><small><i>◆</i> 30 blood · <span id="frenzyCooldown">READY</span></small></span><kbd>F</kbd></button>
+      </div>
+    </section>
+
+    <footer><span>THE MOON IS YOURS. THE NIGHT IS NOT.</span><span>SELECT A DEAD · CLICK TO SPAWN <i>·</i> <kbd>F</kbd> FRENZY <i>·</i> <kbd>SPACE</kbd> PAUSE</span></footer>
+  </main>
+  <script src="game.js"></script>
 </body>
 </html>
